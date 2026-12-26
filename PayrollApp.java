@@ -1,65 +1,26 @@
 
-
+import java.util.ArrayList;
 import java.util.Scanner;
-
-class Employee {
-    int id;
-    String name;
-    String department;
-    double basicSalary;
-    double allowance;
-    double deduction;
-
-    Employee(int id, String name, String department,
-             double basicSalary, double allowance,
-             double deduction) {
-        this.id = id;
-        this.name = name;
-        this.department = department;
-        this.basicSalary = basicSalary;
-        this.allowance = allowance;
-        this.deduction = deduction;
-    }
-
-    double calculateSalary() {
-        return basicSalary + allowance - deduction;
-    }
-
-    void display() {
-        System.out.println("\nEmployee ID: " + id);
-        System.out.println("Name: " + name);
-        System.out.println("Department: " + department);
-        System.out.println("Basic Salary: Rs." + basicSalary);
-        System.out.println("Allowance: Rs." + allowance);
-        System.out.println("Deduction: Rs." + deduction);
-        System.out.println("Net Salary: Rs." + calculateSalary());
-    }
-}
 
 public class PayrollApp {
 
-    static Employee[] employees = new Employee[100];
-    static int count = 0;
-
+    static ArrayList<Employee> employees = new ArrayList<>();
+    static ArrayList<Payroll> payrolls = new ArrayList<>();
     static Scanner sc = new Scanner(System.in);
 
     static void addEmployee() {
-        if (count >= employees.length) {
-            System.out.println("Employee limit reached!");
-            return;
-        }
 
         System.out.print("Enter Employee ID: ");
         int id = Integer.parseInt(sc.nextLine());
 
-        for (int i = 0; i < count; i++) {
-            if (employees[i].id == id) {
+        for (Employee e : employees) {
+            if (e.getEmployeeId() == id) {
                 System.out.println("Employee ID already exists!");
                 return;
             }
         }
 
-        System.out.print("Enter Employee Name: ");
+        System.out.print("Enter Name: ");
         String name = sc.nextLine();
 
         System.out.print("Enter Department: ");
@@ -80,33 +41,35 @@ public class PayrollApp {
             return;
         }
 
-        employees[count++] = new Employee(
+        Employee employee = new Employee(
             id, name, department, basic, allowance, deduction
         );
+
+        employees.add(employee);
 
         System.out.println("Employee added successfully!");
     }
 
     static void viewEmployees() {
-        if (count == 0) {
+
+        if (employees.isEmpty()) {
             System.out.println("No employees found!");
             return;
         }
 
-        System.out.println("\n===== EMPLOYEE DETAILS =====");
-
-        for (int i = 0; i < count; i++) {
-            employees[i].display();
+        for (Employee e : employees) {
+            e.displayEmployeeDetails();
         }
     }
 
     static void searchEmployee() {
+
         System.out.print("Enter Employee ID: ");
         int id = Integer.parseInt(sc.nextLine());
 
-        for (int i = 0; i < count; i++) {
-            if (employees[i].id == id) {
-                employees[i].display();
+        for (Employee e : employees) {
+            if (e.getEmployeeId() == id) {
+                e.displayEmployeeDetails();
                 return;
             }
         }
@@ -114,39 +77,58 @@ public class PayrollApp {
         System.out.println("Employee not found!");
     }
 
-    static void updateEmployee() {
+    static void generatePayroll() {
+
         System.out.print("Enter Employee ID: ");
         int id = Integer.parseInt(sc.nextLine());
 
-        for (int i = 0; i < count; i++) {
-            if (employees[i].id == id) {
+        for (Employee e : employees) {
+            if (e.getEmployeeId() == id) {
 
-                System.out.print("Enter New Name: ");
-                employees[i].name = sc.nextLine();
+                System.out.print("Enter Payroll Month: ");
+                String month = sc.nextLine();
 
-                System.out.print("Enter New Department: ");
-                employees[i].department = sc.nextLine();
+                Payroll p = new Payroll(
+                    payrolls.size() + 1, e, month
+                );
 
-                System.out.print("Enter Basic Salary: ");
-                double basic = Double.parseDouble(sc.nextLine());
+                payrolls.add(p);
+                p.generatePayslip();
 
-                System.out.print("Enter Allowance: ");
-                double allowance = Double.parseDouble(sc.nextLine());
+                return;
+            }
+        }
 
-                System.out.print("Enter Deduction: ");
-                double deduction = Double.parseDouble(sc.nextLine());
+        System.out.println("Employee not found!");
+    }
 
-                if (basic < 0 || allowance < 0 || deduction < 0
-                        || deduction > basic + allowance) {
-                    System.out.println("Invalid salary details!");
-                    return;
-                }
+    static void viewPayrollHistory() {
 
-                employees[i].basicSalary = basic;
-                employees[i].allowance = allowance;
-                employees[i].deduction = deduction;
+        if (payrolls.isEmpty()) {
+            System.out.println("No payroll records found!");
+            return;
+        }
 
-                System.out.println("Employee updated successfully!");
+        for (Payroll p : payrolls) {
+            System.out.println(
+                "Payroll ID: " + p.getPayrollId()
+                + " | Month: " + p.getMonth()
+                + " | Net Salary: Rs." + p.getNetSalary()
+            );
+        }
+    }
+
+    static void updateEmployee() {
+
+        System.out.print("Enter Employee ID: ");
+        int id = Integer.parseInt(sc.nextLine());
+
+        for (Employee e : employees) {
+            if (e.getEmployeeId() == id) {
+                System.out.println(
+                    "Employee found. Please use the employee "
+                    + "registration form to update details."
+                );
                 return;
             }
         }
@@ -155,33 +137,14 @@ public class PayrollApp {
     }
 
     static void deleteEmployee() {
+
         System.out.print("Enter Employee ID: ");
         int id = Integer.parseInt(sc.nextLine());
 
-        for (int i = 0; i < count; i++) {
-            if (employees[i].id == id) {
-                for (int j = i; j < count - 1; j++) {
-                    employees[j] = employees[j + 1];
-                }
-
-                employees[--count] = null;
-                System.out.println("Employee deleted successfully!");
-                return;
-            }
-        }
-
-        System.out.println("Employee not found!");
-    }
-
-    static void generatePayslip() {
-        System.out.print("Enter Employee ID: ");
-        int id = Integer.parseInt(sc.nextLine());
-
-        for (int i = 0; i < count; i++) {
-            if (employees[i].id == id) {
-                System.out.println("\n====== EMPLOYEE PAYSLIP ======");
-                employees[i].display();
-                System.out.println("==============================");
+        for (Employee e : employees) {
+            if (e.getEmployeeId() == id) {
+                employees.remove(e);
+                System.out.println("Employee deleted!");
                 return;
             }
         }
@@ -192,8 +155,9 @@ public class PayrollApp {
     public static void main(String[] args) {
 
         while (true) {
+
             System.out.println("\n================================");
-            System.out.println(" EMPLOYEE PAYROLL MANAGEMENT ");
+            System.out.println(" EMPLOYEE PAYROLL MANAGEMENT");
             System.out.println("================================");
             System.out.println("1. Add Employee");
             System.out.println("2. View Employees");
@@ -201,32 +165,22 @@ public class PayrollApp {
             System.out.println("4. Update Employee");
             System.out.println("5. Delete Employee");
             System.out.println("6. Generate Payslip");
-            System.out.println("7. Exit");
+            System.out.println("7. View Payroll History");
+            System.out.println("8. Exit");
 
             System.out.print("Enter your choice: ");
 
             String choice = sc.nextLine();
 
             switch (choice) {
-                case "1":
-                    addEmployee();
-                    break;
-                case "2":
-                    viewEmployees();
-                    break;
-                case "3":
-                    searchEmployee();
-                    break;
-                case "4":
-                    updateEmployee();
-                    break;
-                case "5":
-                    deleteEmployee();
-                    break;
-                case "6":
-                    generatePayslip();
-                    break;
-                case "7":
+                case "1": addEmployee(); break;
+                case "2": viewEmployees(); break;
+                case "3": searchEmployee(); break;
+                case "4": updateEmployee(); break;
+                case "5": deleteEmployee(); break;
+                case "6": generatePayroll(); break;
+                case "7": viewPayrollHistory(); break;
+                case "8":
                     System.out.println("Thank you!");
                     return;
                 default:
