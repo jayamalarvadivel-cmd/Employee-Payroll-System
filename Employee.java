@@ -44,13 +44,33 @@ public class Employee {
         return deduction;
     }
 
+    public void setEmployeeName(String name) {
+        this.employeeName = name;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public void setBasicSalary(double salary) {
+        this.basicSalary = salary;
+    }
+
+    public void setAllowance(double allowance) {
+        this.allowance = allowance;
+    }
+
+    public void setDeduction(double deduction) {
+        this.deduction = deduction;
+    }
+
     public double calculateNetSalary() {
         return basicSalary + allowance - deduction;
     }
 
     public void displayEmployeeDetails() {
 
-        System.out.println("\n----- EMPLOYEE DETAILS -----");
+        System.out.println("\n===== EMPLOYEE DETAILS =====");
         System.out.println("Employee ID: " + employeeId);
         System.out.println("Employee Name: " + employeeName);
         System.out.println("Department: " + department);
@@ -58,6 +78,6 @@ public class Employee {
         System.out.println("Allowance: Rs." + allowance);
         System.out.println("Deduction: Rs." + deduction);
         System.out.println("Net Salary: Rs." + calculateNetSalary());
-        System.out.println("----------------------------");
+        System.out.println("============================");
     }
 }
